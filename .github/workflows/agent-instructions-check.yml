@@ -1,0 +1,47 @@
+name: agent-instructions-check
+
+# Fails when agent instruction/config files (CLAUDE.md, AGENTS.md, .claude/, .cursor/ ...)
+# are changed by anyone other than danielfoster15, or contain hidden characters or
+# config/network/install/session-hook lines. It is a tripwire, not a gate: a PR can
+# edit this workflow. The gate is that only danielfoster15 has write access.
+
+on:
+  pull_request:
+    paths:
+      - '**/AGENTS.md'
+      - '**/CLAUDE.md'
+      - '**/GEMINI.md'
+      - '.cursorrules'
+      - '.cursor/**'
+      - '.claude/**'
+      - '.gemini/**'
+      - '.github/scripts/check_agent_instructions.py'
+      - '.github/workflows/agent-instructions-check.yml'
+  push:
+    branches: [main]
+    paths:
+      - '**/AGENTS.md'
+      - '**/CLAUDE.md'
+      - '**/GEMINI.md'
+      - '.cursorrules'
+      - '.cursor/**'
+      - '.claude/**'
+      - '.gemini/**'
+      - '.github/scripts/check_agent_instructions.py'
+      - '.github/workflows/agent-instructions-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Check agent instruction and config files
+        env:
+          ACTOR: ${{ github.event.pull_request.user.login || github.actor }}
+        run: python3 .github/scripts/check_agent_instructions.py
